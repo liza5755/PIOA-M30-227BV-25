@@ -1,6 +1,4 @@
-def main():
-    print("Hello, this is the db module!")
-
+from .tui import start
 
 if __name__ == "__main__":
-    main()
+    start()
