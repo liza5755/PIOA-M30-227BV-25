@@ -60,3 +60,10 @@ class Database:
                 self.products.remove(p)
                 return
         raise ValueError("товар с таким ID не найден")
+
+    # сортировка
+    def sort_products(self, field, reverse=False):
+        if field not in ["name", "count", "price"]:
+            raise ValueError("неверное поле для сортировки")
+
+        self.products.sort(key=lambda p: getattr(p, field), reverse=reverse)
