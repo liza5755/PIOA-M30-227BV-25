@@ -11,6 +11,7 @@ def start():
         print("3. поиск")
         print("4. обновить")
         print("5. удалить")
+        print("6. сортировка")
         print("0. выход")
 
         choice = input("выбери пункт: ")
@@ -62,6 +63,14 @@ def start():
                 pid = int(input("введи ID для удаления: "))
                 db.delete(pid)
                 print("товар удален")
+
+            elif choice == "6":
+                field = input("сортировать по (name/count/price): ")
+                direction = input("по возрастанию (1) или убыванию (2)?: ")
+                reverse = True if direction == "2" else False
+
+                db.sort_products(field, reverse)
+                print("отсортировано. выбери пункт 2, чтобы посмотреть результат")
 
             elif choice == "0":
                 print("выход...")
