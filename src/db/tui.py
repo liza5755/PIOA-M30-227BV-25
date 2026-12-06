@@ -1,8 +1,8 @@
-from .backend.memory import Database
+from .backend.json_db import JsonDatabase
 
 
 def start():
-    db = Database()
+    db = JsonDatabase()
 
     while True:
         print("\n--- меню ---")
