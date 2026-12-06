@@ -1,8 +1,16 @@
 from .backend.json_db import JsonDatabase
-
+from .backend.csv_db import CsvDatabase
 
 def start():
-    db = JsonDatabase()
+    print("Какую базу данных использовать?")
+    print("1. JSON")
+    print("2. CSV")
+    db_choice = input("Твой выбор (1 или 2): ")
+
+    if db_choice == "2":
+        db = CsvDatabase()
+    else:
+        db = JsonDatabase()
 
     while True:
         print("\n--- меню ---")
