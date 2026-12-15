@@ -1,14 +1,18 @@
 from .backend.json_db import JsonDatabase
 from .backend.csv_db import CsvDatabase
+from .backend.memory import Database
 
 def start():
     print("Какую базу данных использовать?")
     print("1. JSON")
     print("2. CSV")
-    db_choice = input("Твой выбор (1 или 2): ")
+    print("3. In-memory")
+    db_choice = input("Твой выбор (1/2/3): ")
 
     if db_choice == "2":
         db = CsvDatabase()
+    elif db_choice == "3":
+        db = Database()
     else:
         db = JsonDatabase()
 
@@ -43,7 +47,7 @@ def start():
                 name = input("часть названия: ")
                 max_p = input("макс цена (нажми Enter если без ограничений): ")
                 if max_p == "":
-                    max_p = 999999
+                    max_p = None
                 else:
                     max_p = float(max_p)
 

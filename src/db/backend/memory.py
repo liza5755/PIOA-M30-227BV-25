@@ -29,10 +29,10 @@ class Database:
         return self.products
 
     # поиск
-    def search(self, name_part="", max_price=999999):
+    def search(self, name_part="", max_price=None):
         result = []
         for p in self.products:
-            if name_part.lower() in p.name.lower() and p.price <= max_price:
+            if name_part.lower() in p.name.lower() and (max_price is None or p.price <= max_price):
                 result.append(p)
         return result
 
