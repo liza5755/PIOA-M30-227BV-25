@@ -2,6 +2,7 @@ import json
 import os
 from .memory import Database, Product
 
+
 class JsonDatabase(Database):
     def __init__(self, filename="products.json"):
         super().__init__()
@@ -9,23 +10,62 @@ class JsonDatabase(Database):
         self._load()
 
     def _load(self):
-        if os.path.exists(self.filename):
-            try:
-                with open(self.filename, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                    self.products = [Product(p["id"], p["name"], p["count"], p["price"]) for p in data]
-                    if self.products:
-                        self.next_id = max(p.id for p in self.products) + 1
-            except (json.JSONDecodeError, ValueError):
-                self.products = []
+        if not os.path.exists(self.filename):
+            return
+
+        try:
+            with open(self.filename, "r", encoding="utf-8") as f:
+                data = json.load(f)
+
+            if not isinstance(data, list):
+                raise ValueError("корневой элемент JSON должен быть списком")
+
+            loaded_products = []
+            for item in data:
+                if not isinstance(item, dict):
+                    raise ValueError("запись в файле должна быть объектом")
+                if not {"id", "name", "count", "price"}.issubset(item.keys()):
+                    raise ValueError("в записи отсутствуют обязательные поля")
+
+                product_id = int(item["id"])
+                name = str(item["name"]).strip()
+                count = int(item["count"])
+                price = float(item["price"])
+
+                if product_id <= 0 or count < 0 or price < 0:
+                    raise ValueError("некорректные значения полей записи")
+
+                loaded_products.append(Product(product_id, name, count, price))
+
+            self.products = loaded_products
+            if self.products:
+                self.next_id = max(p.id for p in self.products) + 1
+            else:
                 self.next_id = 1
+
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as e:
+            print(f"Ошибка загрузки из {self.filename}: {e}. База пуста.")
+            self.products = []
+            self.next_id = 1
 
     def _save(self):
         try:
+            data = []
+            for p in self.products:
+                if not isinstance(p, Product):
+                    raise TypeError("в списке найден объект неверного типа")
+                data.append({
+                    "id": int(p.id),
+                    "name": str(p.name),
+                    "count": int(p.count),
+                    "price": float(p.price),
+                })
+
             with open(self.filename, "w", encoding="utf-8") as f:
-                json.dump([p.__dict__ for p in self.products], f, ensure_ascii=False, indent=4)
-        except IOError as e:
-            print(f"Ошибка сохранения: {e}")
+                json.dump(data, f, ensure_ascii=False, indent=4)
+
+        except (OSError, TypeError, ValueError) as e:
+            print(f"Ошибка сохранения в {self.filename}: {e}")
 
     def add(self, name, count, price):
         res = super().add(name, count, price)

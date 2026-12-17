@@ -29,26 +29,28 @@ class Database:
         return self.products
 
     # поиск
-    def search(self, name_part="", max_price=999999):
+    def search(self, name_part="", max_price=None):
         result = []
         for p in self.products:
-            if name_part.lower() in p.name.lower() and p.price <= max_price:
+            if name_part.lower() in p.name.lower() and (max_price is None or p.price <= max_price):
                 result.append(p)
         return result
 
     # обновление
     def update(self, product_id, new_name=None, new_count=None, new_price=None):
+
+        if new_count is not None and new_count < 0:
+            raise ValueError("число не может быть меньше нуля")
+        if new_price is not None and new_price < 0:
+            raise ValueError("число не может быть меньше нуля")
+
         for p in self.products:
             if p.id == product_id:
                 if new_name is not None:
                     p.name = new_name
                 if new_count is not None:
-                    if new_count < 0:
-                        raise ValueError("число не может быть меньше нуля")
                     p.count = new_count
                 if new_price is not None:
-                    if new_price < 0:
-                        raise ValueError("число не может быть меньше нуля")
                     p.price = new_price
                 return p
         raise ValueError("товар с таким ID не найден")
